@@ -4,7 +4,7 @@ These instructions apply to this repository. Explicit instructions for the curre
 
 ## Project
 
-- FixMyMA Reports receives damage reports from the web frontend. Use Node.js 24, TypeScript, Fastify, Nodemailer, and npm.
+- FixMyMA Reports receives damage reports from the web frontend. Use Node.js 24, TypeScript, Fastify, Nodemailer, Vitest, and npm.
 - `GET /health` checks availability. `POST /api/reports` validates category, location, and description and acknowledges receipt. Reports are not currently stored or emailed.
 - Keep the API contract aligned with `fixmyma/web`. Do not claim storage, queuing, or delivery when only acknowledging receipt.
 - Use English for code comments, documentation, commits, and PRs. Keep documentation short and accurate.
@@ -23,7 +23,7 @@ These instructions apply to this repository. Explicit instructions for the curre
 
 ## Implementation
 
-- `src/server.ts` configures Fastify, registers routes, and starts the server. `src/report.ts` holds report types, validation, and the handler.
+- `src/app.ts` creates Fastify and registers routes. `src/server.ts` starts the server. `src/report.ts` holds report types, validation, and the handler.
 - Use TypeScript and the existing NodeNext module configuration. Relative imports use `.js` extensions for the emitted JavaScript.
 - Treat request data as untrusted. Validate it at runtime; TypeScript types alone do not validate HTTP requests.
 - Add storage, SMTP delivery, or dependencies only within the requested scope. Never send real test emails without explicit authorization.
@@ -33,9 +33,9 @@ These instructions apply to this repository. Explicit instructions for the curre
 
 ## Checks and handoff
 
-- Before code commits, run `npm run check`, `git diff --check`, and focused HTTP checks for changed behavior and relevant failures. Include the health endpoint when changing server setup.
+- Before code commits, run `npm test`, `npm run check`, and `git diff --check`. Use focused HTTP checks when changing server startup, including the health endpoint.
 - For documentation-only commits, review the diff and run `git diff --check`; do not rerun unchanged checks unnecessarily.
-- There is currently no automated test suite; the generated `npm test` script is a placeholder. Do not report it as passing or add tests merely to increase coverage.
-- When adding tests, use TypeScript and only necessary cases. Every `test` or `it` description must begin with `should`. Avoid tests that repeat implementation, trivial calculations, or their own mocks.
+- Tests live in `tests/` and use Vitest with TypeScript. Prefer Fastify's `inject()` to opening network ports. Add only necessary cases, not tests merely to increase coverage.
+- Every `test` or `it` description must begin with `should`. Avoid tests that repeat implementation, trivial calculations, or their own mocks.
 - Keep PR descriptions brief: goal, main changes, and actual validation. Mention relevant gaps without long file lists or test logs.
 - At handoff, state the branch, changes, checks, and any commit or PR links. Distinguish local changes, commits, pushes, and merges.
